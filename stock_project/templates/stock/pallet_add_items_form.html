@@ -1,0 +1,66 @@
+{% extends 'stock/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Manage Items on Pallet {{ pallet.pallet_number }}{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h3>Manage Items on Pallet: {{ pallet.pallet_number }}</h3>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {{ formset.management_form }}
+                
+                <div id="formset-container">
+                    {% for form in formset %}
+                    <div class="row item-form mb-3 p-3 border rounded">
+                        <div class="col-md-5">{{ form.product|as_crispy_field }}</div>
+                        <div class="col-md-3">{{ form.quantity|as_crispy_field }}</div>
+                        <div class="col-md-3">{{ form.batch|as_crispy_field }}</div>
+                        <div class="col-md-1 d-flex align-items-center">
+                            {% if form.instance.pk %}
+                                {{ form.DELETE|as_crispy_field }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div id="empty-form" class="d-none">
+                    <div class="row item-form mb-3 p-3 border rounded">
+                        <div class="col-md-5">{{ formset.empty_form.product|as_crispy_field }}</div>
+                        <div class="col-md-3">{{ formset.empty_form.quantity|as_crispy_field }}</div>
+                        <div class="col-md-3">{{ formset.empty_form.batch|as_crispy_field }}</div>
+                        <div class="col-md-1"></div>
+                    </div>
+                </div>
+
+                <button type="button" id="add-form" class="btn btn-primary">Add Another Item</button>
+                <button type="submit" class="btn btn-success">Save Changes</button>
+                <a href="{{ pallet.get_absolute_url }}" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const addFormButton = document.getElementById('add-form');
+    const formsetContainer = document.getElementById('formset-container');
+    const emptyForm = document.getElementById('empty-form').innerHTML;
+    const totalForms = document.getElementById('id_pallet_items-TOTAL_FORMS');
+
+    addFormButton.addEventListener('click', function() {
+        let formNum = parseInt(totalForms.value);
+        let newForm = emptyForm.replace(/__prefix__/g, formNum);
+        formsetContainer.insertAdjacentHTML('beforeend', newForm);
+        totalForms.value = formNum + 1;
+    });
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+stock_project/venv/
+.env
+.venv
+
+# Django
+*.log
+staticfiles/
+media/
+db.sqlite3
+stock_project/db.sqlite3
+
+# IDE/editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+

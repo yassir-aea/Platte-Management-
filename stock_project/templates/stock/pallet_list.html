@@ -1,0 +1,63 @@
+{% extends 'stock/base.html' %}
+
+{% block title %}Palettes{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="display-5"><i class="fas fa-pallet me-2"></i>Palettes</h1>
+        <a href="{% url 'pallet_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Ajouter une palette
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Numéro de Palette</th>
+                            <th>Statut</th>
+                            <th>Emplacement Actuel</th>
+                            <th>Articles</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pallet in pallets %}
+                        <tr>
+                            <td><a href="{{ pallet.get_absolute_url }}">{{ pallet.pallet_number }}</a></td>
+                            <td>
+                                {% if pallet.status == 'in_stock' %}
+                                    <span class="badge bg-success">{{ pallet.get_status_display }}</span>
+                                {% elif pallet.status == 'in_transit' %}
+                                    <span class="badge bg-warning text-dark">{{ pallet.get_status_display }}</span>
+                                {% elif pallet.status == 'delivered' %}
+                                    <span class="badge bg-primary">{{ pallet.get_status_display }}</span>
+                                {% elif pallet.status == 'damaged' %}
+                                    <span class="badge bg-danger">{{ pallet.get_status_display }}</span>
+                                {% else %}
+                                    <span class="badge bg-info">{{ pallet.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ pallet.current_location.name|default:"N/A" }}</td>
+                            <td>{{ pallet.pallet_items.count }}</td>
+                            <td>
+                                <a href="{{ pallet.get_absolute_url }}" class="btn btn-sm btn-outline-info me-1">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center">Aucune palette trouvée.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,41 @@
+{% extends 'stock/base.html' %}
+{% load crispy_forms_tags %}
+{% load i18n %}
+
+{% block title %}{% translate "Manage Items for Pallet" %} {{ pallet.pallet_number }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1>{% translate "Manage Items for Pallet" %} {{ pallet.pallet_number }}</h1>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {{ formset.management_form }}
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>{% translate "Product" %}</th>
+                        <th>{% translate "Quantity" %}</th>
+                        <th>{% translate "Batch" %}</th>
+                        <th>{% translate "Delete?" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for form in formset %}
+                    <tr>
+                        <td>{{ form.id }}{{ form.product|as_crispy_field }}</td>
+                        <td>{{ form.quantity|as_crispy_field }}</td>
+                        <td>{{ form.batch|as_crispy_field }}</td>
+                        <td>{{ form.DELETE|as_crispy_field }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <button type="submit" class="btn btn-primary mt-3">{% translate "Save Changes" %}</button>
+            <a href="{{ pallet.get_absolute_url }}" class="btn btn-secondary mt-3">{% translate "Back to Pallet" %}</a>
+        </form>
+    </div>
+</div>
+{% endblock %} 

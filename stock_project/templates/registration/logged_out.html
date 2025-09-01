@@ -1,0 +1,20 @@
+{% extends "stock/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Logged Out" %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card mt-5 text-center shadow-sm">
+            <div class="card-body p-5">
+                <i class="fas fa-check-circle text-success fa-3x mb-3"></i>
+                <h1 class="card-title h3">{% translate "Logged Out" %}</h1>
+                <p class="card-text text-muted">{% translate "You have been successfully logged out." %}</p>
+                <a href="{% url 'login' %}" class="btn btn-primary mt-3">{% translate "Login again" %}</a>
+                <a href="{% url 'home' %}" class="btn btn-secondary mt-3">{% translate "Go to Homepage" %}</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

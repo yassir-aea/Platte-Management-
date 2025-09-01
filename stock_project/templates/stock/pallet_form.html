@@ -1,0 +1,74 @@
+{% extends 'stock/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if form.instance.pk %}Modifier la Palette{% else %}Créer une Palette{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h3>{% if form.instance.pk %}Modifier la Palette : {{ pallet.pallet_number }}{% else %}Créer une nouvelle palette{% endif %}</h3>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {{ form|crispy }}
+                
+                <hr>
+                
+                <h4>Articles de la palette</h4>
+                {{ formset.management_form }}
+                
+                <div id="item-formset">
+                    {% for item_form in formset %}
+                        <div class="row item-form mb-3 p-3 border rounded">
+                            <div class="col-md-5">{{ item_form.product|as_crispy_field }}</div>
+                            <div class="col-md-3">{{ item_form.quantity|as_crispy_field }}</div>
+                            <div class="col-md-3">{{ item_form.batch|as_crispy_field }}</div>
+                            <div class="col-md-1 d-flex align-items-center">
+                                {% if item_form.instance.pk %}
+                                    {{ item_form.DELETE|as_crispy_field }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <div id="empty-form" class="d-none">
+                    <div class="row item-form mb-3 p-3 border rounded">
+                        <div class="col-md-5">{{ formset.empty_form.product|as_crispy_field }}</div>
+                        <div class="col-md-3">{{ formset.empty_form.quantity|as_crispy_field }}</div>
+                        <div class="col-md-3">{{ formset.empty_form.batch|as_crispy_field }}</div>
+                        <div class="col-md-1"></div>
+                    </div>
+                </div>
+
+                <button type="button" id="add-item-btn" class="btn btn-outline-primary btn-sm">Ajouter un article</button>
+                
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-success">Enregistrer la palette</button>
+                    <a href="{% url 'pallet_list' %}" class="btn btn-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const addItemBtn = document.getElementById('add-item-btn');
+    const formsetContainer = document.getElementById('item-formset');
+    const emptyFormHtml = document.getElementById('empty-form').innerHTML;
+    const totalFormsInput = document.getElementById('id_pallet_items-TOTAL_FORMS');
+
+    addItemBtn.addEventListener('click', function() {
+        let formNum = parseInt(totalFormsInput.value);
+        let newForm = emptyFormHtml.replace(/__prefix__/g, formNum);
+        formsetContainer.insertAdjacentHTML('beforeend', newForm);
+        totalFormsInput.value = formNum + 1;
+    });
+});
+</script>
+{% endblock %} 

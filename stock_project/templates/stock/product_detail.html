@@ -1,0 +1,50 @@
+{% extends 'stock/base.html' %}
+
+{% block title %}Product Details: {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h1 class="h3 mb-0"><i class="fas fa-box me-2"></i>{{ product.name }}</h1>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <h4>{{ product.category.name|default:"No Category" }}</h4>
+                    <p class="text-muted">SKU: {{ product.sku }}</p>
+                    <p><strong>Weight:</strong> {{ product.weight }} Kg</p>
+                    <p><strong>Volume:</strong> {{ product.volume }} m³</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="display-4">{{ product.current_stock }}</div>
+                    <div class="text-muted">Units In Stock</div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <a href="{% url 'product_update' product.pk %}" class="btn btn-primary">Edit</a>
+            <a href="{% url 'product_list' %}" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-header">
+            <h5 class="mb-0">Pallets Containing This Product</h5>
+        </div>
+        <div class="card-body">
+            <ul class="list-group list-group-flush">
+                {% for item in product.pallet_items.all %}
+                    <li class="list-group-item">
+                        <a href="{{ item.pallet.get_absolute_url }}">{{ item.pallet.pallet_number }}</a> - 
+                        Status: <span class="badge bg-info">{{ item.pallet.get_status_display }}</span> - 
+                        Quantity: {{ item.quantity }}
+                    </li>
+                {% empty %}
+                    <li class="list-group-item">This product is not on any pallets.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %} 

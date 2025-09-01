@@ -1,0 +1,238 @@
+{% extends 'stock/base.html' %}
+{% load static %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="container-fluid fade-in">
+
+    <!-- Key Metrics -->
+    <div class="row text-center mb-4 metrics-row">
+        <div class="col-md-3">
+            <div class="card h-100 shadow-sm metric-card">
+                <div class="card-body">
+                    <i class="fas fa-pallet fa-2x text-info mb-3"></i>
+                    <h2 class="fw-bold">{{ total_pallets }}</h2>
+                    <p class="text-muted">Palettes totales</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100 shadow-sm metric-card">
+                <div class="card-body">
+                    <i class="fas fa-check-circle fa-2x text-success mb-3"></i>
+                    <h2 class="fw-bold">{{ pallets_in_stock }}</h2>
+                    <p class="text-muted">Palettes en stock</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100 shadow-sm metric-card">
+                <div class="card-body">
+                    <i class="fas fa-truck fa-2x text-warning mb-3"></i>
+                    <h2 class="fw-bold">{{ pallets_in_transit }}</h2>
+                    <p class="text-muted">Palettes en transit</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100 shadow-sm metric-card">
+                <div class="card-body">
+                    <i class="fas fa-map-marked-alt fa-2x text-danger mb-3"></i>
+                    <h2 class="fw-bold">{{ total_locations }}</h2>
+                    <p class="text-muted">Emplacements totaux</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm chart-card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-chart-pie me-2"></i>Palettes par statut</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8 mb-4">
+            <div class="card h-100 shadow-sm chart-card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-boxes me-2"></i>Stock par catégorie</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="categoryStockChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="card shadow-sm chart-card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-exchange-alt me-2"></i>Activité de mouvement (30 derniers jours)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="movementChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lists -->
+    <div class="row">
+        <div class="col-md-7 mb-4">
+            <div class="card shadow-sm list-card">
+                 <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-history me-2"></i>Mouvements récents</h5>
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for movement in recent_movements %}
+                        <li class="list-group-item">
+                            <a href="{% url 'pallet_detail' pk=movement.pallet.pk %}">{{ movement.pallet.pallet_number }}</a>
+                            déplacé de <strong>{{ movement.from_location.name|default:"Origine" }}</strong> à <strong>{{ movement.to_location.name|default:"Destination" }}</strong>.
+                            <small class="text-muted d-block">il y a {{ movement.timestamp|timesince }}</small>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item">Aucun mouvement récent.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-5 mb-4">
+            <div class="card shadow-sm list-card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-star me-2"></i>Top 5 des produits en stock</h5>
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for product_name, quantity in top_products.items %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ product_name }}
+                            <span class="badge bg-primary rounded-pill">{{ quantity }}</span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item">Aucun produit en stock actuellement.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const chartColors = {
+        primary: 'rgba(46, 134, 193, 0.7)',
+        primary_border: 'rgba(46, 134, 193, 1)',
+        secondary: 'rgba(20, 143, 119, 0.7)',
+        secondary_border: 'rgba(20, 143, 119, 1)',
+        success: 'rgba(40, 167, 69, 0.7)',
+        success_border: 'rgba(40, 167, 69, 1)',
+        warning: 'rgba(255, 193, 7, 0.7)',
+        warning_border: 'rgba(255, 193, 7, 1)',
+        danger: 'rgba(220, 53, 69, 0.7)',
+        danger_border: 'rgba(220, 53, 69, 1)',
+    };
+    
+    // Doughnut Chart for Pallet Statuses
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    new Chart(statusCtx, {
+        type: 'doughnut',
+        data: {
+            labels: [{% for name in status_counts.keys %}'{{ name|escapejs }}',{% endfor %}],
+            datasets: [{
+                label: 'Nombre de palettes',
+                data: [{% for count in status_counts.values %}{{ count }},{% endfor %}],
+                backgroundColor: [
+                    chartColors.success,
+                    chartColors.warning,
+                    chartColors.primary,
+                    chartColors.danger
+                ],
+                borderColor: [
+                    chartColors.success_border,
+                    chartColors.warning_border,
+                    chartColors.primary_border,
+                    chartColors.danger_border
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'top' },
+            }
+        }
+    });
+
+    // Bar Chart for Stock per Category
+    const categoryCtx = document.getElementById('categoryStockChart').getContext('2d');
+    new Chart(categoryCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for category in category_stocks.keys %}'{{ category|escapejs }}',{% endfor %}],
+            datasets: [{
+                label: 'Stock total',
+                data: [{% for stock in category_stocks.values %}{{ stock }},{% endfor %}],
+                backgroundColor: chartColors.secondary,
+                borderColor: chartColors.secondary_border,
+                borderWidth: 1
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            scales: { x: { beginAtZero: true } },
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+            }
+        }
+    });
+
+    // Line Chart for Movements
+    const movementCtx = document.getElementById('movementChart').getContext('2d');
+    const movementLabels = [{% for day in movement_activity.keys %}'{{ day|escapejs }}',{% endfor %}];
+    const movementData = [{% for count in movement_activity.values %}{{ count }},{% endfor %}];
+    
+    const lineGradient = movementCtx.createLinearGradient(0, 0, 0, 400);
+    lineGradient.addColorStop(0, 'rgba(75, 192, 192, 0.5)');
+    lineGradient.addColorStop(1, 'rgba(75, 192, 192, 0)');
+
+    new Chart(movementCtx, {
+        type: 'line',
+        data: {
+            labels: movementLabels,
+            datasets: [{
+                label: 'Mouvements de palettes',
+                data: movementData,
+                fill: true,
+                backgroundColor: lineGradient,
+                borderColor: 'rgb(75, 192, 192)',
+                tension: 0.4,
+                pointBackgroundColor: 'rgb(75, 192, 192)',
+                pointBorderColor: '#fff',
+                pointHoverRadius: 7,
+                pointHoverBackgroundColor: 'rgb(75, 192, 192)'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %} 

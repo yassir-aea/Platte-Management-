@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passeport de la Palette : {{ pallet.pallet_number }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @media print {
+            .no-print {
+                display: none;
+            }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+        }
+        .passport-container {
+            border: 2px solid #004085;
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 800px;
+            border-radius: 10px;
+            background-color: #f8f9fa;
+        }
+        .passport-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #004085;
+            padding-bottom: 1rem;
+        }
+        .passport-header h1 {
+            color: #004085;
+            font-weight: bold;
+        }
+        .section-title {
+            color: #004085;
+            font-weight: 600;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 0.5rem;
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .info-item p {
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-center my-3 no-print">
+            <button onclick="window.print();" class="btn btn-primary">Imprimer le Passeport</button>
+            <a href="{{ pallet.get_absolute_url }}" class="btn btn-secondary">Retour aux détails</a>
+        </div>
+
+        <div class="passport-container">
+            <div class="passport-header">
+                <h1>Passeport de la Palette</h1>
+            </div>
+
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="section-title">Informations Générales</h2>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <p><strong>Numéro de Palette :</strong></p>
+                            <p>{{ pallet.pallet_number }}</p>
+                        </div>
+                        <div class="info-item">
+                            <p><strong>Statut :</strong></p>
+                            <p>{{ pallet.get_status_display }}</p>
+                        </div>
+                        <div class="info-item">
+                            <p><strong>Emplacement Actuel :</strong></p>
+                            <p>{{ pallet.current_location.name|default:"N/A" }}</p>
+                        </div>
+                        <div class="info-item">
+                            <p><strong>Date de Création :</strong></p>
+                            <p>{{ pallet.created_at|date:"d/m/Y H:i" }}</p>
+                        </div>
+                         <div class="info-item">
+                            <p><strong>Poids Total :</strong></p>
+                            <p>{{ pallet.total_weight|floatformat:2 }} Kg</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center">
+                    <img src="data:image/png;base64,{{ qr_code_b64 }}" alt="Code QR de la palette {{ pallet.pallet_number }}" class="img-fluid">
+                </div>
+            </div>
+
+            <h2 class="section-title">Contenu de la Palette</h2>
+            <table class="table table-bordered table-sm">
+                <thead class="table-light">
+                    <tr>
+                        <th>Produit</th>
+                        <th>Numéro de Lot</th>
+                        <th>Quantité</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in pallet.pallet_items.all %}
+                    <tr>
+                        <td>{{ item.product.name }} ({{ item.product.sku }})</td>
+                        <td>{{ item.batch.batch_number }}</td>
+                        <td>{{ item.quantity }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center">Cette palette est vide.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <h2 class="section-title">Historique des Mouvements</h2>
+            <table class="table table-bordered table-sm">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>De</th>
+                        <th>À</th>
+                        <th>Par</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movement in pallet.movements.all %}
+                    <tr>
+                        <td>{{ movement.timestamp|date:"d/m/Y H:i" }}</td>
+                        <td>{{ movement.from_location.name|default:"Origine" }}</td>
+                        <td>{{ movement.to_location.name|default:"Destination" }}</td>
+                        <td>{{ movement.user.username|default:"Système" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center">Aucun mouvement pour cette palette.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html> 

@@ -1,0 +1,114 @@
+{% extends 'stock/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Pallet {{ pallet.pallet_number }}{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <!-- Pallet Header -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="mb-0 h3"><i class="fas fa-pallet me-2"></i>Pallet: {{ pallet.pallet_number }}</h1>
+                <span class="badge bg-light text-primary fs-6">{{ pallet.get_status_display }}</span>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Emplacement actuel :</strong> {{ pallet.current_location.name|default:"N/A" }}</p>
+                    <p><strong>Créé le :</strong> {{ pallet.created_at|date:"Y-m-d H:i" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Poids total :</strong> {{ pallet.total_weight|floatformat:2 }} Kg</p>
+                    <p><strong>Articles :</strong> {{ pallet.pallet_items.count }}</p>
+                </div>
+            </div>
+             <div class="mt-2">
+                <a href="{% url 'pallet_update' pallet.pk %}" class="btn btn-sm btn-primary">Modifier la palette</a>
+                <a href="{% url 'pallet_add_items' pallet.pk %}" class="btn btn-sm btn-success">Gérer les articles</a>
+                <a href="{% url 'pallet_move' pallet.pk %}" class="btn btn-sm btn-info">Déplacer la palette</a>
+                 <a href="{% url 'pallet_passport' pallet.pk %}" target="_blank" class="btn btn-sm btn-secondary">
+                    <i class="fas fa-id-card me-1"></i> Voir le passeport
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Left Column -->
+        <div class="col-md-8">
+            <!-- Items on Pallet -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-boxes me-2"></i>Articles sur la palette</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Produit</th>
+                                <th>Numéro de lot</th>
+                                <th>Quantité</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in pallet.pallet_items.all %}
+                            <tr>
+                                <td>{{ item.product.name }}</td>
+                                <td>{{ item.batch.batch_number }}</td>
+                                <td>{{ item.quantity }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center">Cette palette est vide.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Movement History -->
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-history me-2"></i>Historique des mouvements</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for movement in pallet.movements.all %}
+                        <li class="list-group-item">
+                            Déplacé de <strong>{{ movement.from_location.name|default:"Origine" }}</strong> vers <strong>{{ movement.to_location.name|default:"Destination" }}</strong>
+                            <span class="text-muted float-end">{{ movement.timestamp|date:"Y-m-d H:i" }}</span>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item">Aucun mouvement enregistré pour cette palette.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-md-4">
+            <!-- QR Code Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-qrcode me-2"></i>Code QR</h5>
+                </div>
+                <div class="card-body text-center">
+                    <img src="{% url 'pallet_qr_code' pallet.pk %}" alt="QR Code for {{ pallet.pallet_number }}" class="img-fluid mb-3" style="max-width: 200px;">
+                    <div>
+                        <a href="{% url 'pallet_qr_code' pallet.pk %}?download=true" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-download me-1"></i> Télécharger
+                        </a>
+                        <button onclick="window.print();" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-print me-1"></i> Imprimer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

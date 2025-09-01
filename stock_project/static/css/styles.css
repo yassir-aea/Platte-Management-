@@ -1,0 +1,219 @@
+/* 
+New Vivid Color Palette:
+- Primary: A vibrant blue for key actions and headers (#367BF5)
+- Secondary: A soft gray for backgrounds and borders (#F8F9FA)
+- Accent: A bright teal for highlights and links (#17A2B8)
+- Text: A dark charcoal for readability (#343A40)
+- White: For card backgrounds and clean spaces (#FFFFFF)
+- Success: A lively green (#28A745)
+- Danger: A clear red (#DC3545)
+- Card Shadow: A subtle, modern shadow
+*/
+
+:root {
+    --primary-color: #5465FF; /* Vibrant Blue */
+    --primary-hover: #4050d4;
+    --secondary-color: #6c757d;
+    --accent-color: #17a2b8; /* Teal */
+    --accent-hover: #128293;
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --light-bg: #f8f9fa;
+    --dark-text: #343A40;
+    --light-text: #555;
+    --white: #fff;
+    --card-shadow: rgba(0, 0, 0, 0.08);
+}
+
+body {
+    background-color: var(--light-bg);
+    color: var(--dark-text);
+    font-family: 'Poppins', sans-serif;
+    transition: background-color 0.3s ease;
+}
+
+.navbar {
+    background-color: var(--white);
+    border-bottom: 1px solid #dee2e6;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    color: var(--primary-color) !important;
+}
+
+.nav-link {
+    color: var(--light-text) !important;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.nav-link:hover, .nav-link.active {
+    color: var(--primary-color) !important;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(84, 101, 255, 0.2);
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(84, 101, 255, 0.3);
+}
+
+.btn-secondary { background-color: var(--secondary-color); border-color: var(--secondary-color); }
+.btn-success { background-color: var(--success-color); border-color: var(--success-color); }
+.btn-danger { background-color: var(--danger-color); border-color: var(--danger-color); }
+.btn-warning { background-color: var(--warning-color); border-color: var(--warning-color); }
+.btn-info { background-color: var(--accent-color); border-color: var(--accent-color); }
+
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 25px var(--card-shadow);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+.card-header {
+    background-color: var(--white);
+    color: var(--primary-color);
+    font-weight: 600;
+    border-bottom: 1px solid #f0f0f0;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+.display-5 { font-weight: 700; color: var(--dark-text); }
+
+.badge {
+    font-size: 0.9em;
+    padding: 0.5em 0.8em;
+    border-radius: 20px;
+    color: var(--white);
+}
+
+/* Status-specific badges */
+.badge.status-in_stock { background-color: var(--success-color); }
+.badge.status-in_transit { background-color: var(--warning-color); color: var(--dark-text); }
+.badge.status-delivered { background-color: var(--accent-color); }
+.badge.status-damaged { background-color: var(--danger-color); }
+.badge.bg-primary { background-color: var(--primary-color) !important; } /* For overrides */
+
+.table { border-collapse: separate; border-spacing: 0 8px; }
+.table th { border-bottom: 2px solid #dee2e6; font-weight: 600; }
+.table td { background-color: var(--white); vertical-align: middle; }
+.table tr { border-bottom: 1px solid #f0f0f0; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card, .btn, .alert { animation: fadeIn 0.5s ease-out forwards; }
+
+/* Ensure forms are always visible and stable */
+form, .form-group, .crispy-form {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: none !important;
+}
+
+.list-group-item-action:hover {
+    background-color: #eef4ff;
+    color: var(--primary-color);
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(84, 101, 255, 0.25);
+}
+
+.qr-code-container img {
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-dark .navbar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 500;
+    padding: 0.8rem 1rem;
+    position: relative;
+    transition: color 0.3s;
+}
+
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link.active {
+    color: #ffffff;
+}
+
+.navbar-dark .navbar-nav .nav-link::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 3px;
+    background-color: var(--accent-color);
+    transition: width 0.3s ease-in-out;
+    border-radius: 2px;
+}
+
+.navbar-dark .navbar-nav .nav-link:hover::before,
+.navbar-dark .navbar-nav .nav-link.active::before {
+    width: 70%;
+}
+
+/* Dashboard Animations & Styles */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideInUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.fade-in {
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+.metric-card, .chart-card, .list-card {
+    animation: slideInUp 0.6s ease-out forwards;
+    opacity: 0;
+}
+
+.metrics-row .col-md-3:nth-child(1) .metric-card { animation-delay: 0.1s; }
+.metrics-row .col-md-3:nth-child(2) .metric-card { animation-delay: 0.2s; }
+.metrics-row .col-md-3:nth-child(3) .metric-card { animation-delay: 0.3s; }
+.metrics-row .col-md-3:nth-child(4) .metric-card { animation-delay: 0.4s; }
+
+.chart-card { animation-delay: 0.5s; }
+.list-card { animation-delay: 0.6s; }
+
+.metric-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.metric-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+}
+
+.metric-card h2 {
+    font-size: 2.5rem;
+} 
